@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "775343787073",
+    "firebase_url": "https://smartenergy-44942-default-rtdb.firebaseio.com",
+    "project_id": "smartenergy-44942",
+    "storage_bucket": "smartenergy-44942.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:775343787073:android:2e11db7c2e60a04232cac0",
+        "android_client_info": {
+          "package_name": "com.skcet.smartenergy"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "775343787073-a4ll12vk32giqn51i1e6ovppcui080c6.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.skcet.smartenergy",
+            "certificate_hash": "e8ade132cf0a67c982fbc5790e621916ead10817"
+          }
+        },
+        {
+          "client_id": "775343787073-cl4hgeiv8qfurjctd9i8i9va6j0j8tor.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAP0y_gdF-QDB6BwLjnmPrtxwTiXMTHRt0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "775343787073-cl4hgeiv8qfurjctd9i8i9va6j0j8tor.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

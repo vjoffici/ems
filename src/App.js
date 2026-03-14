@@ -1,11 +1,9 @@
 // src/App.js
-// This is the MAIN file — controls which screen shows
-
 import React, { useState, useEffect } from 'react';
+import SplashScreen from './SplashScreen';
 import { auth } from './firebase';
 import { onAuthStateChanged } from 'firebase/auth';
 
-// Import all screens
 import Login from './screens/Login';
 import Home from './screens/Home';
 import Blocks from './screens/Blocks';
@@ -13,23 +11,20 @@ import DataScreen from './screens/DataScreen';
 
 function App() {
 
-  // These track WHERE the user is in the app
-  const [user, setUser] = useState(null);         // is user logged in?
-  const [screen, setScreen] = useState('login');  // which screen to show?
+  const [user, setUser]                           = useState(null);
+  const [screen, setScreen]                       = useState('login');
   const [selectedPowerhouse, setSelectedPowerhouse] = useState(null);
-  const [selectedBlock, setSelectedBlock] = useState(null);
-  const [loading, setLoading] = useState(true);   // checking login status
+  const [selectedBlock, setSelectedBlock]         = useState(null);
+  const [loading, setLoading]                     = useState(true);
+  const [showSplash, setShowSplash] = useState(true);
+  const [darkMode, setDarkMode]                   = useState(false); // ← GLOBAL!
 
-  // This runs when app starts
-  // It checks if user is already logged in (remembered by Firebase)
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
       if (currentUser) {
-        // User is logged in → go to Home screen
         setUser(currentUser);
         setScreen('home');
       } else {
-        // No user logged in → show Login screen
         setUser(null);
         setScreen('login');
       }
@@ -38,31 +33,35 @@ function App() {
     return () => unsubscribe();
   }, []);
 
-  // Show a loading message while checking login
-  if (loading) {
-    return (
-      <div style={{ 
-        display: 'flex', 
-        justifyContent: 'center', 
-        alignItems: 'center', 
-        height: '100vh',
-        fontSize: '18px'
-      }}>
-        Loading...
-      </div>
-    );
-  }
+ if (showSplash) {
+  return <SplashScreen onFinish={() => setShowSplash(false)} />;
+}
 
-  // NAVIGATION LOGIC — decides which screen to show
+if (loading) {
+  return (
+    <div style={{
+      display: 'flex',
+      justifyContent: 'center',
+      alignItems: 'center',
+      height: '100vh',
+      fontSize: '18px',
+      backgroundColor: darkMode ? '#121212' : '#f0f4f8',
+      color: darkMode ? '#ffffff' : '#333333',
+    }}>
+      Loading...
+    </div>
+  );
+}
+
   if (screen === 'login') {
-    return (
-      <Login onLoginSuccess={() => setScreen('home')} />
-    );
+    return <Login onLoginSuccess={() => setScreen('home')} />;
   }
 
   if (screen === 'home') {
     return (
       <Home
+        darkMode={darkMode}
+        setDarkMode={setDarkMode}
         onSelectPowerhouse={(id) => {
           setSelectedPowerhouse(id);
           setScreen('blocks');
@@ -74,6 +73,8 @@ function App() {
   if (screen === 'blocks') {
     return (
       <Blocks
+        darkMode={darkMode}
+        setDarkMode={setDarkMode}
         powerhouseId={selectedPowerhouse}
         onSelectBlock={(block) => {
           setSelectedBlock(block);
@@ -87,6 +88,8 @@ function App() {
   if (screen === 'data') {
     return (
       <DataScreen
+        darkMode={darkMode}
+        setDarkMode={setDarkMode}
         powerhouseId={selectedPowerhouse}
         blockName={selectedBlock}
         onBack={() => setScreen('blocks')}
@@ -96,4 +99,3 @@ function App() {
 }
 
 export default App;
-

@@ -1,245 +1,286 @@
-// src/screens/Home.js
-// This is the screen after login
-// Shows list of Powerhouses to choose from
-
 import React, { useState } from 'react';
-import { signOut } from 'firebase/auth';
+import { signOut, updatePassword } from 'firebase/auth';
 import { auth } from '../firebase';
 
-function Home({ onSelectPowerhouse }) {
+function Home({ onSelectPowerhouse, darkMode, setDarkMode }) {
 
-  const [menuOpen, setMenuOpen] = useState(false); // controls ☰ menu
+  const [menuOpen, setMenuOpen]       = useState(false);
+  const [screen, setScreen]           = useState('home');
+  const [language, setLanguage]       = useState('English');
+  const [newPassword, setNewPassword] = useState('');
+  const [pwMessage, setPwMessage]     = useState('');
 
-  // List of powerhouses — matches your Firebase database
+  const user = auth.currentUser;
+
   const powerhouses = [
     { id: 1, label: 'Power house - 1', icon: '🏠' },
     { id: 2, label: 'Power house - 2', icon: '🏢' },
     { id: 3, label: 'Power house - 3', icon: '🏛️' },
   ];
 
-  // Logout function
+  const theme = {
+    bg:      darkMode ? '#121212' : '#f0f4f8',
+    card:    darkMode ? '#1e1e1e' : '#ffffff',
+    text:    darkMode ? '#ffffff' : '#333333',
+    subtext: darkMode ? '#aaaaaa' : '#666666',
+    border:  darkMode ? '#333333' : '#eeeeee',
+    navBg:   darkMode ? '#1a1a1a' : '#ffffff',
+    accent:  '#3949ab',
+  };
+
   const handleLogout = async () => {
+    try { await signOut(auth); }
+    catch (err) { console.error('Logout error:', err); }
+  };
+
+  const handleChangePassword = async () => {
+    if (!newPassword || newPassword.length < 6) {
+      setPwMessage('Password must be at least 6 characters!');
+      return;
+    }
     try {
-      await signOut(auth);
-      // App.js detects logout and shows Login screen automatically
+      await updatePassword(user, newPassword);
+      setPwMessage('✅ Password changed successfully!');
+      setNewPassword('');
     } catch (err) {
-      console.error('Logout error:', err);
+      setPwMessage('❌ Failed! Please login again and retry.');
     }
   };
 
-  return (
-    <div style={styles.container}>
-
-      {/* ── TOP NAVIGATION BAR ── */}
-      <div style={styles.navbar}>
-
-        {/* Left side — Logo + Name */}
-        <div style={styles.navLeft}>
-          <span style={styles.navIcon}>🌿</span>
-          <span style={styles.navTitle}>SKCET</span>
+  // ── PROFILE SCREEN ──
+  if (screen === 'profile') {
+    return (
+      <div style={{ ...styles.container, backgroundColor: theme.bg }}>
+        <div style={{ ...styles.navbar, backgroundColor: theme.navBg }}>
+          <div style={styles.navLeft}>
+            <span
+              style={{ fontSize: '22px', cursor: 'pointer', color: theme.accent }}
+              onClick={() => setScreen('home')}
+            >← </span>
+            <span style={{ ...styles.navTitle, color: theme.accent }}>Profile</span>
+          </div>
         </div>
+        <div style={{ padding: '20px' }}>
+          <div style={{ ...styles.card, backgroundColor: theme.card }}>
+            <div style={styles.avatarContainer}>
+              {user?.photoURL ? (
+                <img src={user.photoURL} alt="Profile" style={styles.avatarImage} />
+              ) : (
+                <div style={styles.avatarPlaceholder}>
+                  <span style={styles.avatarLetter}>
+                    {user?.email?.charAt(0).toUpperCase()}
+                  </span>
+                </div>
+              )}
+            </div>
+            <p style={{ ...styles.profileName, color: theme.text }}>
+              {user?.displayName || 'SKCET User'}
+            </p>
+            <p style={{ ...styles.profileEmail, color: theme.subtext }}>
+              {user?.email}
+            </p>
+          </div>
+          <div style={{ ...styles.card, backgroundColor: theme.card, marginTop: '15px' }}>
+            <p style={{ ...styles.sectionTitle, color: theme.text }}>🔒 Change Password</p>
+            <input
+              style={{ ...styles.input, backgroundColor: theme.bg, color: theme.text }}
+              type="password"
+              placeholder="Enter new password"
+              value={newPassword}
+              onChange={(e) => setNewPassword(e.target.value)}
+            />
+            {pwMessage && (
+              <p style={{ fontSize: '13px', color: pwMessage.includes('✅') ? 'green' : 'red' }}>
+                {pwMessage}
+              </p>
+            )}
+            <button style={styles.actionButton} onClick={handleChangePassword}>
+              Update Password
+            </button>
+          </div>
+          <button style={styles.logoutButton} onClick={handleLogout}>
+            🚪 Logout
+          </button>
+        </div>
+      </div>
+    );
+  }
 
-        {/* Right side — Hamburger menu ☰ */}
-        <div
-          style={styles.menuButton}
-          onClick={() => setMenuOpen(!menuOpen)}
-        >
+  // ── SETTINGS SCREEN ──
+  if (screen === 'settings') {
+    return (
+      <div style={{ ...styles.container, backgroundColor: theme.bg }}>
+        <div style={{ ...styles.navbar, backgroundColor: theme.navBg }}>
+          <div style={styles.navLeft}>
+            <span
+              style={{ fontSize: '22px', cursor: 'pointer', color: theme.accent }}
+              onClick={() => setScreen('home')}
+            >← </span>
+            <span style={{ ...styles.navTitle, color: theme.accent }}>Settings</span>
+          </div>
+        </div>
+        <div style={{ padding: '20px' }}>
+          <div style={{ ...styles.card, backgroundColor: theme.card }}>
+            <p style={{ ...styles.sectionTitle, color: theme.text }}>🎨 Appearance</p>
+            <div style={styles.settingRow}>
+              <span style={{ color: theme.text }}>
+                {darkMode ? '🌙 Dark Mode' : '☀️ Light Mode'}
+              </span>
+              <div
+                style={{ ...styles.toggle, backgroundColor: darkMode ? '#3949ab' : '#ccc' }}
+                onClick={() => setDarkMode(!darkMode)}
+              >
+                <div style={{
+                  ...styles.toggleThumb,
+                  transform: darkMode ? 'translateX(22px)' : 'translateX(0px)',
+                }} />
+              </div>
+            </div>
+          </div>
+          <div style={{ ...styles.card, backgroundColor: theme.card, marginTop: '15px' }}>
+            <p style={{ ...styles.sectionTitle, color: theme.text }}>🌐 Language</p>
+            {['English', 'Tamil', 'Hindi'].map((lang) => (
+              <div
+                key={lang}
+                style={{
+                  ...styles.settingRow,
+                  borderBottom: `1px solid ${theme.border}`,
+                  paddingBottom: '10px',
+                  marginBottom: '10px',
+                  cursor: 'pointer',
+                }}
+                onClick={() => setLanguage(lang)}
+              >
+                <span style={{ color: theme.text }}>{lang}</span>
+                {language === lang && (
+                  <span style={{ color: '#3949ab', fontWeight: 'bold' }}>✓</span>
+                )}
+              </div>
+            ))}
+          </div>
+          <div style={{ ...styles.card, backgroundColor: theme.card, marginTop: '15px' }}>
+            <p style={{ ...styles.sectionTitle, color: theme.text }}>ℹ️ About App</p>
+            {[
+              ['App Name',   'Smart Energy Monitor'],
+              ['Version',    '1.0.0'],
+              ['College',    'SKCET'],
+              ['Department', 'EEE'],
+              ['Developer',  'VIJAYABALAJI'],
+            ].map(([label, value]) => (
+              <div key={label} style={{
+                ...styles.settingRow,
+                borderBottom: `1px solid ${theme.border}`,
+                paddingBottom: '8px',
+                marginBottom: '8px',
+              }}>
+                <span style={{ color: theme.subtext, fontSize: '14px' }}>{label}</span>
+                <span style={{ color: theme.text, fontSize: '14px' }}>{value}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // ── HOME SCREEN ──
+  return (
+    <div style={{ ...styles.container, backgroundColor: theme.bg }}>
+      <div style={{ ...styles.navbar, backgroundColor: theme.navBg }}>
+        <div style={styles.navLeft}>
+          <img
+            src={require('../logo.png')}
+            alt="SKCET Logo"
+            style={{ width: '35px', height: '35px', objectFit: 'contain' }}
+          />
+          <span style={{ ...styles.navTitle, color: theme.accent }}>SKCET</span>
+        </div>
+        <div style={styles.menuButton} onClick={() => setMenuOpen(!menuOpen)}>
           ☰
         </div>
       </div>
 
-      {/* ── DROPDOWN MENU (shows when ☰ clicked) ── */}
       {menuOpen && (
-        <div style={styles.dropdown}>
-          <p style={styles.dropdownItem}>👤 Profile</p>
-          <p style={styles.dropdownItem}>⚙️ Settings</p>
-          <p
-            style={{ ...styles.dropdownItem, color: '#e53935' }}
-            onClick={handleLogout}
-          >
+        <div style={{ ...styles.dropdown, backgroundColor: theme.card }}>
+          <p style={{ ...styles.dropdownItem, color: theme.text }}
+            onClick={() => { setScreen('profile'); setMenuOpen(false); }}>
+            👤 Profile
+          </p>
+          <p style={{ ...styles.dropdownItem, color: theme.text }}
+            onClick={() => { setScreen('settings'); setMenuOpen(false); }}>
+            ⚙️ Settings
+          </p>
+          <p style={{ ...styles.dropdownItem, color: '#e53935' }}
+            onClick={handleLogout}>
             🚪 Logout
           </p>
         </div>
       )}
 
-      {/* ── COLLEGE IMAGE ── */}
       <div style={styles.imageContainer}>
-        <div style={styles.imagePlaceholder}>
-          <span style={styles.imageText}>🏫 Sri Krishna College of Engineering</span>
+        <div style={{ ...styles.imagePlaceholder, backgroundColor: '#c5cae9' }}>
+          <img
+            src={require('../banner.png')}
+            alt="SKCET"
+            style={{ width: '250px', height: '80px', objectFit: 'contain' }}
+          />
         </div>
       </div>
 
-      {/* ── DIVIDER LINE ── */}
-      <div style={styles.divider} />
+      <div style={{ ...styles.divider, backgroundColor: theme.border }} />
 
-      {/* ── POWERHOUSE LIST ── */}
-      <div style={styles.listContainer}>
+      <div style={{ ...styles.listContainer, backgroundColor: theme.card }}>
         {powerhouses.map((ph) => (
           <div key={ph.id}>
-
-            {/* Each powerhouse row — clickable */}
             <div
-              style={styles.listItem}
+              style={{ ...styles.listItem, backgroundColor: theme.card }}
               onClick={() => onSelectPowerhouse(ph.id)}
-
-              // Hover effect
               onMouseEnter={e => e.currentTarget.style.backgroundColor = '#e8eaf6'}
-              onMouseLeave={e => e.currentTarget.style.backgroundColor = '#ffffff'}
+              onMouseLeave={e => e.currentTarget.style.backgroundColor = theme.card}
             >
               <span style={styles.listIcon}>{ph.icon}</span>
-              <span style={styles.listLabel}>{ph.label}</span>
+              <span style={{ ...styles.listLabel, color: theme.text }}>{ph.label}</span>
               <span style={styles.listArrow}>›</span>
             </div>
-
-            {/* Line between each item */}
-            <div style={styles.itemDivider} />
-
+            <div style={{ ...styles.itemDivider, backgroundColor: theme.border }} />
           </div>
         ))}
       </div>
-
     </div>
   );
 }
 
-// ============================================
-// STYLES
-// ============================================
 const styles = {
-
-  container: {
-    minHeight: '100vh',
-    backgroundColor: '#f0f4f8',
-    fontFamily: 'Arial, sans-serif',
-    position: 'relative',
-  },
-
-  // ── Navbar ──
-  navbar: {
-    backgroundColor: '#ffffff',
-    padding: '15px 20px',
-    display: 'flex',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    boxShadow: '0 2px 8px rgba(0,0,0,0.1)',
-  },
-
-  navLeft: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '8px',
-  },
-
-  navIcon: {
-    fontSize: '24px',
-  },
-
-  navTitle: {
-    fontSize: '20px',
-    fontWeight: 'bold',
-    color: '#1a237e',
-    letterSpacing: '2px',
-  },
-
-  menuButton: {
-    fontSize: '24px',
-    cursor: 'pointer',
-    color: '#3949ab',
-    padding: '5px',
-  },
-
-  // ── Dropdown Menu ──
-  dropdown: {
-    position: 'absolute',
-    right: '15px',
-    top: '60px',
-    backgroundColor: '#ffffff',
-    borderRadius: '8px',
-    boxShadow: '0 4px 15px rgba(0,0,0,0.15)',
-    zIndex: 100,
-    minWidth: '150px',
-    overflow: 'hidden',
-  },
-
-  dropdownItem: {
-    padding: '12px 20px',
-    margin: '0',
-    cursor: 'pointer',
-    fontSize: '14px',
-    color: '#333',
-    borderBottom: '1px solid #f0f0f0',
-  },
-
-  // ── College Image ──
-  imageContainer: {
-    padding: '15px',
-  },
-
-  imagePlaceholder: {
-    backgroundColor: '#c5cae9',
-    borderRadius: '10px',
-    height: '160px',
-    display: 'flex',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-
-  imageText: {
-    color: '#1a237e',
-    fontWeight: 'bold',
-    fontSize: '14px',
-    textAlign: 'center',
-    padding: '10px',
-  },
-
-  // ── Divider ──
-  divider: {
-    height: '1px',
-    backgroundColor: '#ddd',
-    margin: '0 15px 10px 15px',
-  },
-
-  // ── Powerhouse List ──
-  listContainer: {
-    backgroundColor: '#ffffff',
-    margin: '0 15px',
-    borderRadius: '10px',
-    overflow: 'hidden',
-    boxShadow: '0 2px 8px rgba(0,0,0,0.08)',
-  },
-
-  listItem: {
-    display: 'flex',
-    alignItems: 'center',
-    padding: '18px 20px',
-    cursor: 'pointer',
-    backgroundColor: '#ffffff',
-    transition: 'background-color 0.2s',
-  },
-
-  listIcon: {
-    fontSize: '20px',
-    marginRight: '15px',
-  },
-
-  listLabel: {
-    fontSize: '16px',
-    color: '#333',
-    flex: 1,
-    fontWeight: '500',
-  },
-
-  listArrow: {
-    fontSize: '22px',
-    color: '#aaa',
-  },
-
-  itemDivider: {
-    height: '1px',
-    backgroundColor: '#f0f0f0',
-    marginLeft: '55px',
-  },
-
+  container: { minHeight: '100vh', fontFamily: 'Arial, sans-serif', position: 'relative' },
+  navbar: { padding: '15px 20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', boxShadow: '0 2px 8px rgba(0,0,0,0.1)' },
+  navLeft: { display: 'flex', alignItems: 'center', gap: '8px' },
+  navTitle: { fontSize: '20px', fontWeight: 'bold', letterSpacing: '2px' },
+  menuButton: { fontSize: '24px', cursor: 'pointer', color: '#3949ab', padding: '5px' },
+  dropdown: { position: 'absolute', right: '15px', top: '60px', borderRadius: '8px', boxShadow: '0 4px 15px rgba(0,0,0,0.15)', zIndex: 100, minWidth: '150px', overflow: 'hidden' },
+  dropdownItem: { padding: '12px 20px', margin: '0', cursor: 'pointer', fontSize: '14px', borderBottom: '1px solid #f0f0f0' },
+  imageContainer: { padding: '15px' },
+  imagePlaceholder: { borderRadius: '10px', height: '160px', display: 'flex', justifyContent: 'center', alignItems: 'center' },
+  divider: { height: '1px', margin: '0 15px 10px 15px' },
+  listContainer: { margin: '0 15px', borderRadius: '10px', overflow: 'hidden', boxShadow: '0 2px 8px rgba(0,0,0,0.08)' },
+  listItem: { display: 'flex', alignItems: 'center', padding: '18px 20px', cursor: 'pointer', transition: 'background-color 0.2s' },
+  listIcon: { fontSize: '20px', marginRight: '15px' },
+  listLabel: { fontSize: '16px', flex: 1, fontWeight: '500' },
+  listArrow: { fontSize: '22px', color: '#aaa' },
+  itemDivider: { height: '1px', marginLeft: '55px' },
+  card: { borderRadius: '12px', padding: '20px', boxShadow: '0 2px 8px rgba(0,0,0,0.08)' },
+  avatarContainer: { display: 'flex', justifyContent: 'center', marginBottom: '15px' },
+  avatarImage: { width: '80px', height: '80px', borderRadius: '50%', objectFit: 'cover' },
+  avatarPlaceholder: { width: '80px', height: '80px', borderRadius: '50%', backgroundColor: '#3949ab', display: 'flex', alignItems: 'center', justifyContent: 'center' },
+  avatarLetter: { fontSize: '32px', color: '#ffffff', fontWeight: 'bold' },
+  profileName: { fontSize: '18px', fontWeight: 'bold', textAlign: 'center', margin: '0 0 5px 0' },
+  profileEmail: { fontSize: '14px', textAlign: 'center', margin: '0' },
+  sectionTitle: { fontSize: '15px', fontWeight: 'bold', margin: '0 0 15px 0' },
+  input: { width: '100%', padding: '12px', borderRadius: '8px', border: '1px solid #ddd', fontSize: '14px', marginBottom: '10px', boxSizing: 'border-box' },
+  actionButton: { width: '100%', padding: '12px', backgroundColor: '#3949ab', color: 'white', border: 'none', borderRadius: '8px', fontSize: '15px', fontWeight: 'bold', cursor: 'pointer' },
+  logoutButton: { width: '100%', padding: '14px', backgroundColor: '#e53935', color: 'white', border: 'none', borderRadius: '8px', fontSize: '16px', fontWeight: 'bold', cursor: 'pointer', marginTop: '15px' },
+  settingRow: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '5px' },
+  toggle: { width: '48px', height: '26px', borderRadius: '13px', cursor: 'pointer', position: 'relative', transition: 'background-color 0.3s' },
+  toggleThumb: { position: 'absolute', top: '3px', left: '3px', width: '20px', height: '20px', borderRadius: '50%', backgroundColor: 'white', transition: 'transform 0.3s' },
 };
 
 export default Home;

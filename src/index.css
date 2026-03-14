@@ -11,3 +11,37 @@ code {
   font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
     monospace;
 }
+
+* {
+  box-sizing: border-box;
+}
+
+/* ── Splash Screen Loading Animation ── */
+@keyframes loading {
+  from { width: 0%; }
+  to   { width: 100%; }
+}
+
+/* ── Remove default button outline ── */
+button:focus {
+  outline: none;
+}
+
+/* ── Remove default input outline ── */
+input:focus {
+  outline: none;
+}
+
+/* ── Scrollbar styling ── */
+::-webkit-scrollbar {
+  width: 4px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f1f1f1;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #3949ab;
+  border-radius: 2px;
+}

@@ -3,9 +3,11 @@ import {
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
   GoogleAuthProvider,
-  signInWithPopup
+  signInWithCredential
 } from 'firebase/auth';
 import { auth } from '../firebase';
+import { GoogleAuth } from '@codetrix-studio/capacitor-google-auth';
+import { Capacitor } from '@capacitor/core';
 
 function Login({ onLogin }) {
   const [email, setEmail]       = useState('');
@@ -73,11 +75,32 @@ function Login({ onLogin }) {
     setLoading(true);
     setError('');
     try {
-      const provider = new GoogleAuthProvider();
-      await signInWithPopup(auth, provider);
+
+      // ── Android APK → Use Capacitor Google Auth ──
+      if (Capacitor.isNativePlatform()) {
+        await GoogleAuth.initialize({
+          clientId: '775343787073-cl4hgeiv8qfurjctd9i8i9va6j0j8tor.apps.googleusercontent.com',
+          scopes: ['profile', 'email'],
+          grantOfflineAccess: true,
+        });
+        const googleUser = await GoogleAuth.signIn();
+        const credential = GoogleAuthProvider.credential(
+          googleUser.authentication.idToken
+        );
+        await signInWithCredential(auth, credential);
+
+      // ── Web Browser → Use signInWithPopup ──
+      } else {
+        const { signInWithPopup } = await import('firebase/auth');
+        const provider = new GoogleAuthProvider();
+        await signInWithPopup(auth, provider);
+      }
+
       onLogin();
+
     } catch (err) {
-      setError('Google Sign In failed. Try again!');
+      console.error('Google Sign In Error:', err);
+      setError('Google Sign In failed: ' + err.message);
     }
     setLoading(false);
   };
@@ -87,22 +110,20 @@ function Login({ onLogin }) {
 
       {/* ── Header ── */}
       <div style={styles.header}>
-        
-
-<div style={styles.headerTop}>
-  <img
-    src={require('../logo.png')}
-    alt="SKCET Logo"
-    style={styles.logoImage}
-  />
-  <div style={styles.headerText}>
-    <h2 style={styles.collegeName}>
-      SRI KRISHNA INSTITUTIONS
-    </h2>
-    <p style={styles.collegeLocation}>COIMBATORE</p>
-    <p style={styles.appName}>Smart Energy Monitor</p>
-  </div>
-</div>
+        <div style={styles.headerTop}>
+          <img
+            src={require('../logo.png')}
+            alt="SKCET Logo"
+            style={styles.logoImage}
+          />
+          <div style={styles.headerText}>
+            <h2 style={styles.collegeName}>
+              SRI KRISHNA INSTITUTIONS
+            </h2>
+            <p style={styles.collegeLocation}>COIMBATORE</p>
+            <p style={styles.appName}>Smart Energy Monitor</p>
+          </div>
+        </div>
       </div>
 
       {/* ── Form Box ── */}
@@ -195,7 +216,6 @@ function Login({ onLogin }) {
 }
 
 const styles = {
-
   container: {
     minHeight: '100vh',
     backgroundColor: '#f0f4f8',
@@ -206,48 +226,43 @@ const styles = {
     fontFamily: 'Arial, sans-serif',
     padding: '20px',
   },
-
- header: {
-  textAlign: 'left',
-  marginBottom: '30px',
-  width: '100%',
-  maxWidth: '380px',
-},
-headerTop: {
-  display: 'flex',
-  alignItems: 'center',
-  gap: '15px',
-},
-headerText: {
-  display: 'flex',
-  flexDirection: 'column',
-},
-logoImage: {
-  width: '70px',
-  height: '70px',
-  objectFit: 'contain',
-},
-
- collegeName: {
-  fontSize: '18px',
-  fontWeight: 'bold',
-  color: '#1a237e',
-  margin: '0',
-  letterSpacing: '1px',
-},
-
+  header: {
+    textAlign: 'left',
+    marginBottom: '30px',
+    width: '100%',
+    maxWidth: '380px',
+  },
+  headerTop: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: '15px',
+  },
+  headerText: {
+    display: 'flex',
+    flexDirection: 'column',
+  },
+  logoImage: {
+    width: '70px',
+    height: '70px',
+    objectFit: 'contain',
+  },
+  collegeName: {
+    fontSize: '18px',
+    fontWeight: 'bold',
+    color: '#1a237e',
+    margin: '0',
+    letterSpacing: '1px',
+  },
   collegeLocation: {
-  fontSize: '13px',
-  color: '#3949ab',
-  margin: '3px 0',
-},
-
- appName: {
-  fontSize: '13px',
-  color: '#666',
-  margin: '0',
-},
-
+    fontSize: '13px',
+    color: '#3949ab',
+    margin: '3px 0',
+  },
+  appName: {
+    fontSize: '13px',
+    color: '#666',
+    margin: '0',
+  },
   formBox: {
     backgroundColor: '#ffffff',
     borderRadius: '15px',
@@ -256,8 +271,6 @@ logoImage: {
     maxWidth: '380px',
     boxShadow: '0 4px 20px rgba(0,0,0,0.1)',
   },
-
-  // ── Toggle ──
   toggleRow: {
     display: 'flex',
     marginBottom: '20px',
@@ -265,7 +278,6 @@ logoImage: {
     overflow: 'hidden',
     border: '1px solid #3949ab',
   },
-
   toggleActive: {
     flex: 1,
     padding: '10px',
@@ -276,7 +288,6 @@ logoImage: {
     fontWeight: 'bold',
     cursor: 'pointer',
   },
-
   toggleInactive: {
     flex: 1,
     padding: '10px',
@@ -286,7 +297,6 @@ logoImage: {
     fontSize: '15px',
     cursor: 'pointer',
   },
-
   input: {
     width: '100%',
     padding: '12px 15px',
@@ -297,14 +307,12 @@ logoImage: {
     boxSizing: 'border-box',
     outline: 'none',
   },
-
   errorText: {
     color: '#e53935',
     fontSize: '13px',
     margin: '0 0 12px 0',
     textAlign: 'center',
   },
-
   loginButton: {
     width: '100%',
     padding: '13px',
@@ -317,25 +325,21 @@ logoImage: {
     cursor: 'pointer',
     marginBottom: '15px',
   },
-
   dividerRow: {
     display: 'flex',
     alignItems: 'center',
     marginBottom: '15px',
   },
-
   dividerLine: {
     flex: 1,
     height: '1px',
     backgroundColor: '#ddd',
   },
-
   dividerText: {
     margin: '0 10px',
     color: '#999',
     fontSize: '13px',
   },
-
   googleButton: {
     width: '100%',
     padding: '12px',
@@ -353,25 +357,21 @@ logoImage: {
     boxShadow: '0 1px 4px rgba(0,0,0,0.1)',
     marginBottom: '15px',
   },
-
   googleIcon: {
     width: '20px',
     height: '20px',
   },
-
   switchText: {
     textAlign: 'center',
     fontSize: '13px',
     color: '#666',
     margin: '0',
   },
-
   switchLink: {
     color: '#3949ab',
     fontWeight: 'bold',
     cursor: 'pointer',
   },
-
 };
 
 export default Login;
