@@ -1,5 +1,8 @@
 {
   "projects": {
-    "default": "smartenergy-44942"
-  }
+    "default": "smartenergy-44942",
+    "ems": "smartenergy-44942"
+  },
+  "targets": {},
+  "etags": {}
 }

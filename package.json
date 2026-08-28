@@ -44,6 +44,7 @@
     ]
   },
   "devDependencies": {
+    "firebase-tools": "^15.28.2",
     "typescript": "^5.9.3"
   }
 }
